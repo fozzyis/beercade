@@ -29,7 +29,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install build & test dependencies
@@ -58,19 +58,19 @@ jobs:
   frontends:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Website
-        run: npm --prefix website ci && npm --prefix website run check
+        run: npm --prefix website ci && npm --prefix website run check && npm --prefix website test
       - name: Kiosk UI
         run: npm --prefix boss/kiosk_ui ci && npm --prefix boss/kiosk_ui run check
 
   governance:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: M4 CODEOWNERS & crate-boundary lint
         run: python3 scripts/lint_governance.py

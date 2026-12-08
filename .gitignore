@@ -35,3 +35,12 @@ astro/rootfs/usr/local/bin/astro-daemon
 
 # x86_64 image build outputs (shared/buildfarm/x86_64)
 /out/
+
+# Ephemeral agent session scratch & local Graphify AST caches
+.agents/teamwork/
+graphify-out/cache/
+graphify-out/.graphify_root
+graphify-out/.graphify_analysis.json
+
+# Website production asset export directory
+/production_assets/
