@@ -44,6 +44,6 @@
 		"workerd@1.20261203.1": true
 	},
 	"dependencies": {
-		"stripe": "^23.0.0"
+		"stripe": "^23.2.0"
 	}
 }
