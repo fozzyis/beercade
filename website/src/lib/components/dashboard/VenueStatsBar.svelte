@@ -10,7 +10,7 @@
 		nowMs: number;
 	}
 
-	const { store, nowMs } = $props();
+	const { store, nowMs }: Props = $props();
 
 	let connectionLabel = $derived(
 		store.connection === 'live'

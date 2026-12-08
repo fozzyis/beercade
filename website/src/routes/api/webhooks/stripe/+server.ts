@@ -6,10 +6,7 @@ import {
 	type StripeWebhookEvent
 } from '../../../../lib/stripe.ts';
 
-function readEnvString(
-	platformVal: string | undefined,
-	processKey: string
-): string | undefined {
+function readEnvString(platformVal: string | undefined, processKey: string): string | undefined {
 	if (platformVal && platformVal.trim()) return platformVal.trim();
 	if (typeof process !== 'undefined' && process.env?.[processKey]?.trim()) {
 		return process.env[processKey]!.trim();
@@ -22,10 +19,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		readEnvString(platform?.env?.STRIPE_WEBHOOK_SECRET, 'STRIPE_WEBHOOK_SECRET') || ''
 	).trim();
 	if (!webhookSecret) {
-		return Response.json(
-			{ error: 'Stripe webhook secret is not configured' },
-			{ status: 503 }
-		);
+		return Response.json({ error: 'Stripe webhook secret is not configured' }, { status: 503 });
 	}
 
 	const signatureHeader = request.headers.get('stripe-signature');

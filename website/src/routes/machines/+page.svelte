@@ -77,7 +77,7 @@
 		fetch('/api/telemetry/machines')
 			.then((res) => res.json())
 			.then((data) => {
-				telemetry = data as any;
+				telemetry = data as typeof telemetry;
 			})
 			.catch(console.error);
 
@@ -92,17 +92,15 @@
 					machines_total: telemetry?.machines_total ?? Math.max(36, nodes.length),
 					machines_active: report.nodes_online ?? nodes.length,
 					astro_nodes: nodes.map((n) => {
-						const mode = n.mode && typeof n.mode === 'object' ? (n.mode as Record<string, unknown>) : null;
+						const mode =
+							n.mode && typeof n.mode === 'object' ? (n.mode as Record<string, unknown>) : null;
 						const playing = Boolean(mode?.playing || mode?.type === 'Managed');
 						return {
 							node_id: n.node_id,
 							hardware: n.soc ? `${n.hardware} (${n.soc})` : n.hardware,
 							current_core: n.active_core,
 							current_game: n.active_rom || n.active_core || 'IDLE',
-							status:
-								playing || (n.credits?.credits_available ?? 0) > 0
-									? 'IN_USE'
-									: 'AVAILABLE',
+							status: playing || (n.credits?.credits_available ?? 0) > 0 ? 'IN_USE' : 'AVAILABLE',
 							session_duration_sec: 0,
 							cpu_temp_c: n.cpu_temp_c ?? null,
 							fps: n.fps,
@@ -232,7 +230,8 @@
 									<div>
 										<span class="text-gray-400">SESSION:</span>
 										<span class="text-neon-green">
-											{Math.floor(node.session_duration_sec / 60)}m {node.session_duration_sec % 60}s
+											{Math.floor(node.session_duration_sec / 60)}m {node.session_duration_sec %
+												60}s
 										</span>
 									</div>
 								{/if}
@@ -260,7 +259,7 @@
 				<div class="space-y-3 rounded-sm border border-high-score-orange/40 bg-gray-950 p-6">
 					{#each telemetry.featured_highscores ?? [] as hs, idx (hs.game + hs.initials + idx)}
 						<div
-							class="flex items-center justify-between border-b border-gray-800 pb-3 last:border-b-0 last:pb-0 font-mono text-xs"
+							class="flex items-center justify-between border-b border-gray-800 pb-3 font-mono text-xs last:border-b-0 last:pb-0"
 						>
 							<div>
 								<div class="font-bold text-white">#{idx + 1} {hs.game}</div>

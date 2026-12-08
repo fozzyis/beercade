@@ -1,12 +1,5 @@
 <script lang="ts">
-	import {
-		playClickSound,
-		isAudioEnabled,
-		toggleAudio,
-		isBGMEnabled,
-		toggleBGM,
-		getCurrentSongName
-	} from '$lib/audio';
+	import { playClickSound, toggleAudio, toggleBGM, getCurrentSongName } from '$lib/audio';
 
 	let audioOn = $state(true);
 	let bgmOn = $state(false);
@@ -57,38 +50,44 @@
 					href="/tokens"
 					onclick={handleNavClick}
 					class="text-crema/80 transition-all duration-200 hover:scale-105 hover:text-high-score-orange"
-					>TOKENS</a
 				>
+					TOKENS
+				</a>
 				<a
 					href="/astro"
 					onclick={handleNavClick}
 					class="font-bold text-neon-green transition-all duration-200 hover:scale-105 hover:text-white"
-					>ASTRO LIVE</a
 				>
+					ASTRO LIVE
+				</a>
 				<a
 					href="/bookings"
 					onclick={handleNavClick}
 					class="text-crema/80 transition-all duration-200 hover:scale-105 hover:text-neon-cyan"
-					>BOOKINGS</a
 				>
+					BOOKINGS
+				</a>
 				<a
 					href="/machines"
 					onclick={handleNavClick}
 					class="text-crema/80 transition-all duration-200 hover:scale-105 hover:text-neon-cyan"
-					>MACHINES</a
 				>
+					MACHINES
+				</a>
 				<a
 					href="/dashboard"
 					onclick={handleNavClick}
 					class="text-crema/80 transition-all duration-200 hover:scale-105 hover:text-neon-magenta"
-					>OPS DASHBOARD</a
 				>
+					OPS DASHBOARD
+				</a>
 				<a
 					href="/menu"
 					onclick={handleNavClick}
 					class="text-crema/80 transition-all duration-200 hover:scale-105 hover:text-neon-green"
-					>MENU</a
 				>
+					MENU
+				</a>
 			</nav>
 		</div>
 

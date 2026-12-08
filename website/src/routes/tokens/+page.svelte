@@ -73,7 +73,7 @@
 	} | null>(null);
 
 	const activePassObj = $derived(
-		selectedPassType ? gameTimePasses.find((p) => p.id === selectedPassType) ?? null : null
+		selectedPassType ? (gameTimePasses.find((p) => p.id === selectedPassType) ?? null) : null
 	);
 
 	function selectGameTimePass(passId: string) {
@@ -110,14 +110,18 @@
 					provider: 'square'
 				})
 			});
-			const data = (await res.json()) as Record<string, any>;
+			const data = (await res.json()) as NonNullable<typeof voucherResult> & {
+				success?: boolean;
+				checkoutUrl?: string;
+				error?: string;
+			};
 			if (res.ok && data.success) {
 				playSuccessSound();
 				if (data.checkoutUrl) {
 					window.location.href = data.checkoutUrl;
 					return;
 				}
-				voucherResult = data as any;
+				voucherResult = data;
 			} else {
 				errorMessage = data.error || 'Checkout failed. Please try again.';
 			}
@@ -143,7 +147,7 @@
 					credits: Math.min(100, voucherResult.tokens)
 				})
 			});
-			const data = (await res.json()) as Record<string, any>;
+			const data = (await res.json()) as { success?: boolean; tokens_added?: number };
 			if (res.ok && data.success) {
 				playCoinSound();
 				redeemMessage = `✓ Dispatched ${data.tokens_added} credits directly to ${node}!`;
@@ -170,7 +174,8 @@
 		if (voucherParam) {
 			fetch(`/api/checkout/token-pack?voucher=${encodeURIComponent(voucherParam)}`)
 				.then((r) => (r.ok ? r.json() : null))
-				.then((data: any) => {
+				.then((raw) => {
+					const data = raw as (NonNullable<typeof voucherResult> & { success?: boolean }) | null;
 					if (data && data.success) {
 						voucherResult = data;
 					}
@@ -221,7 +226,9 @@
 						1. BUY A.S.T.R.O. TIMED GAME-TIME PASSES
 					</h2>
 				</div>
-				<span class="border border-neon-green/50 bg-neon-green/10 px-3 py-1 font-mono text-xs text-neon-green">
+				<span
+					class="border border-neon-green/50 bg-neon-green/10 px-3 py-1 font-mono text-xs text-neon-green"
+				>
 					AUTO-UNLOCKS SELECTED O.R.I.O.N. CABINET
 				</span>
 			</div>
@@ -305,7 +312,8 @@
 				CONFIRM SQUARE SELECTION:
 				{#if activePassObj}
 					<span class="text-neon-green">
-						${activePassObj.amount} — {activePassObj.label} ({activePassObj.durationMins}M + {activePassObj.tokens} CR)
+						${activePassObj.amount} — {activePassObj.label} ({activePassObj.durationMins}M + {activePassObj.tokens}
+						CR)
 					</span>
 				{:else}
 					<span class="text-neon-green">${selectedTier.amount} ({selectedTier.tokens} TOKENS)</span>

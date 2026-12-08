@@ -157,7 +157,9 @@
 				class="absolute inset-0 bg-gradient-to-t from-after-dark via-after-dark/30 to-transparent"
 			></div>
 			<div class="absolute inset-0 flex flex-col justify-end p-6">
-				<div class="glow-neon-green mb-1 font-mono text-xs tracking-widest text-neon-green uppercase">
+				<div
+					class="glow-neon-green mb-1 font-mono text-xs tracking-widest text-neon-green uppercase"
+				>
 					OPEN 4PM — 2AM NIGHTLY
 				</div>
 				<div class="glow-neon-orange font-mono text-2xl font-bold text-high-score-orange">
@@ -172,15 +174,10 @@
 
 	<!-- Interactive Menu Filter Tabs -->
 	<div class="mb-10 flex flex-wrap justify-center gap-3 font-mono text-xs">
-		{#each [
-			['ALL', 'ALL MENU ITEMS'],
-			['COCKTAILS', '🍸 SIGNATURE COCKTAILS'],
-			['TAPS', '🍺 CRAFT TAPS'],
-			['BITES', '🍕 ARCADE BITES & PIZZAS']
-		] as [secKey, secLabel] (secKey)}
+		{#each [['ALL', 'ALL MENU ITEMS'], ['COCKTAILS', '🍸 SIGNATURE COCKTAILS'], ['TAPS', '🍺 CRAFT TAPS'], ['BITES', '🍕 ARCADE BITES & PIZZAS']] as [secKey, secLabel] (secKey)}
 			<button
 				type="button"
-				onclick={() => setSection(secKey as any)}
+				onclick={() => setSection(secKey as 'ALL' | 'COCKTAILS' | 'TAPS' | 'BITES')}
 				class="cursor-pointer border px-5 py-2.5 uppercase transition-all {activeSection === secKey
 					? 'border-neon-cyan bg-neon-cyan font-bold text-black'
 					: 'border-gray-800 bg-gray-950 text-crema/70 hover:border-gray-600'}"

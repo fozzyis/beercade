@@ -21,9 +21,7 @@
 		};
 	});
 
-	let nodes = $derived(
-		[...venueStore.allNodes].sort((a, b) => a.node_id.localeCompare(b.node_id))
-	);
+	let nodes = $derived([...venueStore.allNodes].sort((a, b) => a.node_id.localeCompare(b.node_id)));
 	let totalCreditsToday = $derived(
 		nodes.reduce((sum, n) => sum + (n.credits?.credits_dispensed_today ?? 0), 0)
 	);

@@ -67,7 +67,7 @@ function createMockD1({ vouchers = [], bookings = [] } = {}) {
 								});
 								return { meta: { changes: 1 } };
 							}
-							if (sql.includes("UPDATE token_vouchers") && sql.includes("status = 'ISSUED'")) {
+							if (sql.includes('UPDATE token_vouchers') && sql.includes("status = 'ISSUED'")) {
 								const [sessionCode, stripeSessionId, voucherId] = args;
 								let changes = 0;
 								for (const row of voucherRows) {
@@ -82,7 +82,7 @@ function createMockD1({ vouchers = [], bookings = [] } = {}) {
 								}
 								return { meta: { changes } };
 							}
-							if (sql.includes("UPDATE token_vouchers") && sql.includes("status = 'EXPIRED'")) {
+							if (sql.includes('UPDATE token_vouchers') && sql.includes("status = 'EXPIRED'")) {
 								const [stripeSessionId, voucherId] = args;
 								let changes = 0;
 								for (const row of voucherRows) {
@@ -96,7 +96,10 @@ function createMockD1({ vouchers = [], bookings = [] } = {}) {
 								}
 								return { meta: { changes } };
 							}
-							if (sql.includes("UPDATE function_bookings") && sql.includes("status = 'CONFIRMED'")) {
+							if (
+								sql.includes('UPDATE function_bookings') &&
+								sql.includes("status = 'CONFIRMED'")
+							) {
 								const [stripeSessionId, bookingRef] = args;
 								let changes = 0;
 								for (const row of bookingRows) {
@@ -110,7 +113,7 @@ function createMockD1({ vouchers = [], bookings = [] } = {}) {
 								}
 								return { meta: { changes } };
 							}
-							if (sql.includes("UPDATE function_bookings") && sql.includes("status = 'EXPIRED'")) {
+							if (sql.includes('UPDATE function_bookings') && sql.includes("status = 'EXPIRED'")) {
 								const [stripeSessionId, bookingRef] = args;
 								let changes = 0;
 								for (const row of bookingRows) {
@@ -303,7 +306,10 @@ test('checkout.session.completed mints BRC-XXXX, promotes PENDING_PAYMENT -> ISS
 
 	// B.O.S.S. called exactly once with Bearer token & session_code
 	assert.equal(bossCalls.length, 1);
-	assert.equal(bossCalls[0].url, 'https://boss.beercade.internal/api/v1/plugins/pos-payments/action');
+	assert.equal(
+		bossCalls[0].url,
+		'https://boss.beercade.internal/api/v1/plugins/pos-payments/action'
+	);
 	assert.equal(bossCalls[0].headers.Authorization, 'Bearer rpc_secret_token_99');
 	assert.deepEqual(bossCalls[0].body, {
 		action: 'activate_game_time_pass',

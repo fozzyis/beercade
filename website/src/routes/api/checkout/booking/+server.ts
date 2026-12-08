@@ -68,7 +68,19 @@ export const GET: RequestHandler = async ({ url, platform }) => {
 
 export const POST: RequestHandler = async ({ request, platform, url }) => {
 	try {
-		const data = (await request.json()) as Record<string, any>;
+		const data = (await request.json()) as {
+			eventType?: unknown;
+			date?: unknown;
+			time?: unknown;
+			headcount?: unknown;
+			area?: unknown;
+			foodPreOrders?: Array<{ price?: number; quantity?: number }>;
+			drinkBundle?: unknown;
+			tokenAddonAmount?: unknown;
+			contactName?: unknown;
+			contactEmail?: unknown;
+			contactPhone?: unknown;
+		};
 		const {
 			eventType,
 			date,
@@ -92,7 +104,7 @@ export const POST: RequestHandler = async ({ request, platform, url }) => {
 		const baseDeposit = guests * depositPerPerson;
 
 		const foodTotal = Array.isArray(foodPreOrders)
-			? foodPreOrders.reduce((sum: number, item: { price: number; quantity: number }) => {
+			? foodPreOrders.reduce((sum: number, item: { price?: number; quantity?: number }) => {
 					return sum + Number(item.price || 0) * Number(item.quantity || 0);
 				}, 0)
 			: 0;
@@ -113,7 +125,9 @@ export const POST: RequestHandler = async ({ request, platform, url }) => {
 		if (stripeSecretKey.trim()) {
 			const Stripe = (await import('stripe')).default;
 			const stripe = new Stripe(stripeSecretKey.trim(), {
-				apiVersion: '2023-10-16' as any
+				apiVersion: '2023-10-16' as unknown as NonNullable<
+					ConstructorParameters<typeof Stripe>[1]
+				>['apiVersion']
 			});
 
 			const session = await stripe.checkout.sessions.create({

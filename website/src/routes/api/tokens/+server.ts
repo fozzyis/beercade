@@ -37,7 +37,11 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			.prepare(`SELECT total_tokens FROM token_vouchers WHERE voucher_id = ?1 LIMIT 1`)
 			.bind(voucherId)
 			.first<{ total_tokens: number }>();
-		if (voucherRow && Number.isFinite(Number(voucherRow.total_tokens)) && Number(voucherRow.total_tokens) > 0) {
+		if (
+			voucherRow &&
+			Number.isFinite(Number(voucherRow.total_tokens)) &&
+			Number(voucherRow.total_tokens) > 0
+		) {
 			credits = Number(voucherRow.total_tokens);
 		}
 	}
@@ -82,10 +86,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			});
 			if (!resp.ok) {
 				await revertVoucherIfNeeded();
-				return json(
-					{ error: `B.O.S.S. credit dispatch failed (${resp.status})` },
-					{ status: 502 }
-				);
+				return json({ error: `B.O.S.S. credit dispatch failed (${resp.status})` }, { status: 502 });
 			}
 			bossForwarded = true;
 		} catch {

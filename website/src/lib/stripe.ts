@@ -231,24 +231,21 @@ export async function processStripeWebhookEvent(
 
 				try {
 					if (durationMins > 0) {
-						const bossRes = await fetchImpl(
-							`${bossBase}/api/v1/plugins/pos-payments/action`,
-							{
-								method: 'POST',
-								headers,
-								body: JSON.stringify({
-									action: 'activate_game_time_pass',
-									payload: {
-										node_id: targetNodeId,
-										pass_code: voucherId,
-										session_code: sessionCode,
-										duration_mins: durationMins,
-										credits: totalTokens,
-										provider: 'Stripe Checkout'
-									}
-								})
-							}
-						);
+						const bossRes = await fetchImpl(`${bossBase}/api/v1/plugins/pos-payments/action`, {
+							method: 'POST',
+							headers,
+							body: JSON.stringify({
+								action: 'activate_game_time_pass',
+								payload: {
+									node_id: targetNodeId,
+									pass_code: voucherId,
+									session_code: sessionCode,
+									duration_mins: durationMins,
+									credits: totalTokens,
+									provider: 'Stripe Checkout'
+								}
+							})
+						});
 						bossSynced = bossRes.ok;
 					} else if (totalTokens > 0 && rawTargetNode) {
 						const bossRes = await fetchImpl(`${bossBase}/api/v1/credits/add`, {

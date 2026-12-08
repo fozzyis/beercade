@@ -133,14 +133,18 @@
 				})
 			});
 
-			const data = (await res.json()) as Record<string, any>;
+			const data = (await res.json()) as NonNullable<typeof bookingResult> & {
+				success?: boolean;
+				checkoutUrl?: string;
+				error?: string;
+			};
 			if (res.ok && data.success) {
 				playSuccessSound();
 				if (data.checkoutUrl) {
 					window.location.href = data.checkoutUrl;
 					return;
 				}
-				bookingResult = data as any;
+				bookingResult = data;
 			} else {
 				errorMessage = data.error || 'Failed to lock booking.';
 			}
@@ -157,7 +161,23 @@
 		if (refParam) {
 			fetch(`/api/checkout/booking?ref=${encodeURIComponent(refParam)}`)
 				.then((r) => (r.ok ? r.json() : null))
-				.then((data: any) => {
+				.then((raw) => {
+					const data = raw as {
+						success?: boolean;
+						booking?: {
+							booking_ref: string;
+							deposit_amount: number;
+							food_total: number;
+							token_addon_amount: number;
+							total_amount: number;
+							event_type: string;
+							booking_date: string;
+							booking_time: string;
+							headcount: number;
+							area: string;
+							contact_email: string;
+						};
+					} | null;
 					if (data?.success && data.booking) {
 						const b = data.booking;
 						bookingResult = {
@@ -479,7 +499,9 @@
 							<span>${tokenAddonTier}</span>
 						</div>
 					{/if}
-					<div class="flex justify-between border-t border-gray-700 pt-2 text-lg font-bold text-white">
+					<div
+						class="flex justify-between border-t border-gray-700 pt-2 text-lg font-bold text-white"
+					>
 						<span>TOTAL DUE NOW</span>
 						<span class="text-neon-green">${grandTotal}</span>
 					</div>

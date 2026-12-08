@@ -19,14 +19,13 @@ export const GET: RequestHandler = async ({ platform }) => {
 };
 
 export const POST: RequestHandler = async ({ request, platform }) => {
-	const data = (await request.json()) as Record<string, any>;
+	const data = (await request.json()) as Record<string, unknown>;
 
 	if (data.immediate_launch) {
 		try {
 			const envRecord = (platform?.env ?? {}) as Record<string, unknown>;
 			const bossUrl =
-				(typeof envRecord.BOSS_URL === 'string' && envRecord.BOSS_URL) ||
-				'http://localhost:8989';
+				(typeof envRecord.BOSS_URL === 'string' && envRecord.BOSS_URL) || 'http://localhost:8989';
 			const token =
 				(typeof envRecord.BOSS_RPC_TOKEN === 'string' && envRecord.BOSS_RPC_TOKEN) || '';
 			const nodeId = String(data.node_id || 'ASTRO-01');

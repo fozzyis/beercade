@@ -20,9 +20,7 @@
 	const CIRCUMFERENCE = Math.PI * RADIUS; // half-circle arc length
 
 	let numericValue = $derived(value ?? null);
-	let clamped = $derived(
-		numericValue === null ? min : Math.min(max, Math.max(min, numericValue))
-	);
+	let clamped = $derived(numericValue === null ? min : Math.min(max, Math.max(min, numericValue)));
 	let ratio = $derived(numericValue === null ? 0 : (clamped - min) / (max - min));
 	let strokeColor = $derived(
 		numericValue === null

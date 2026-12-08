@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: "22"
       - name: Website
-        run: npm --prefix website ci && npm --prefix website run check && npm --prefix website test
+        run: npm --prefix website ci && npm --prefix website run check && npm --prefix website run lint && npm --prefix website test
       - name: Kiosk UI
         run: npm --prefix boss/kiosk_ui ci && npm --prefix boss/kiosk_ui run check
 

@@ -13,7 +13,7 @@
 		nowMs?: number;
 	}
 
-	const { node, nowMs = Date.now() } = $props();
+	const { node, nowMs = Date.now() }: Props = $props();
 
 	const STALENESS_MS = 15_000;
 

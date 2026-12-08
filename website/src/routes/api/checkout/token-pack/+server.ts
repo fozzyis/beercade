@@ -131,33 +131,30 @@ export const POST: RequestHandler = async ({ request, platform, url }) => {
 		// 1. Prefer Square Online Checkout Payment Links when SQUARE_ACCESS_TOKEN is configured
 		if (squareAccessToken.trim() && body.provider !== 'stripe') {
 			try {
-				const sqRes = await fetch(
-					'https://connect.squareup.com/v2/online-checkout/payment-links',
-					{
-						method: 'POST',
-						headers: {
-							Authorization: `Bearer ${squareAccessToken.trim()}`,
-							'Content-Type': 'application/json',
-							'Square-Version': '2024-06-04'
-						},
-						body: JSON.stringify({
-							idempotency_key: voucherId,
-							quick_pay: {
-								name: passSpec
-									? `${passSpec.label} (${voucherId})`
-									: `Beercade ${totalTokens} Arcade Tokens (${voucherId})`,
-								price_money: {
-									amount: amount * quantity * 100,
-									currency: 'AUD'
-								},
-								location_id: squareLocationId
+				const sqRes = await fetch('https://connect.squareup.com/v2/online-checkout/payment-links', {
+					method: 'POST',
+					headers: {
+						Authorization: `Bearer ${squareAccessToken.trim()}`,
+						'Content-Type': 'application/json',
+						'Square-Version': '2024-06-04'
+					},
+					body: JSON.stringify({
+						idempotency_key: voucherId,
+						quick_pay: {
+							name: passSpec
+								? `${passSpec.label} (${voucherId})`
+								: `Beercade ${totalTokens} Arcade Tokens (${voucherId})`,
+							price_money: {
+								amount: amount * quantity * 100,
+								currency: 'AUD'
 							},
-							checkout_options: {
-								redirect_url: `${url.origin}/tokens?voucher=${encodeURIComponent(voucherId)}`
-							}
-						})
-					}
-				);
+							location_id: squareLocationId
+						},
+						checkout_options: {
+							redirect_url: `${url.origin}/tokens?voucher=${encodeURIComponent(voucherId)}`
+						}
+					})
+				});
 				if (sqRes.ok) {
 					const sqData = (await sqRes.json()) as {
 						payment_link?: { id?: string; url?: string };
@@ -172,7 +169,9 @@ export const POST: RequestHandler = async ({ request, platform, url }) => {
 		} else if (stripeSecretKey.trim()) {
 			const Stripe = (await import('stripe')).default;
 			const stripe = new Stripe(stripeSecretKey.trim(), {
-				apiVersion: '2023-10-16' as any
+				apiVersion: '2023-10-16' as unknown as NonNullable<
+					ConstructorParameters<typeof Stripe>[1]
+				>['apiVersion']
 			});
 
 			const session = await stripe.checkout.sessions.create({
