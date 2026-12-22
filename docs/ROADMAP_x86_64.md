@@ -203,6 +203,26 @@ nodes â†’ B.O.S.S. (`:8080` + UDP `:9750` netplay relay + OTA `/api/v1/sync`) â†
 `--mode venue --duration-secs 86400` against live fleet). See
 `docs/M5_VENUE_SOAK_RUNBOOK.md` for full hardware soak procedures.
 
+## ARM64: 16 KiB pages (Wave 4A)
+The Pi 5's `kernel_2712.img` uses 16 KiB pages; Pi 4 and RK3588 stay on 4 KiB.
+One aarch64 binary set has to run on both.
+- **Verified in QEMU** on Debian's 16 KiB kernel, gated in CI:
+  `shared/tests/run_16kb_suite.sh` (Rust and `astro_rt` tests) and
+  `shared/tests/verify_16kb_qemu.py --core` (N64 core). No linker flag is
+  needed: GNU ld already aligns aarch64 segments to 64 KiB, and
+  `verify_16kb_pages_m3.py --elf` fails the build if that changes.
+- **Mupen64Plus-Next**: `ALIGN(16384)` is obsolete, upstream aligns the dynarec
+  cache at run time. ParaLLEl-RSP still assumed 4 KiB and aborted; fixed by
+  `astro/emulators/cores/patches/mupen64plus-next/`. Built by
+  `astro/emulators/cores/build_mupen64plus_aarch64.sh`.
+
+Open:
+- The aarch64 A.S.T.R.O. image ships no RetroArch, cores or `astro-shell` yet,
+  so the N64 core is built and tested but not installed.
+- The Pi 5 image still boots the 4 KiB `kernel8.img`.
+- Other cores in `cores_manifest.json` are untested on 16 KiB pages.
+- No run on real Pi 5 hardware.
+
 ## Housekeeping
 - Root `graphify-out/` holds the Graphify structural index (configured via
   `.graphifyignore`); refresh with `graphify update .` after structural changes.

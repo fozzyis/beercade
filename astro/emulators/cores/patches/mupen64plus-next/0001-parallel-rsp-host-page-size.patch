@@ -1,0 +1,24 @@
+ParaLLEl-RSP: align JIT blocks to the host page size
+
+align_page() used 4 KiB everywhere except Apple silicon. On a 16 KiB Linux
+kernel (Pi 5 kernel_2712) the second code block starts at a 4 KiB offset,
+mprotect() returns EINVAL and the core calls abort().
+
+diff --git a/mupen64plus-rsp-paraLLEl/jit_allocator.cpp b/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
+index 5100e60..3c01e74 100644
+--- a/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
++++ b/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
+@@ -36,10 +36,10 @@ Allocator::~Allocator()
+ 
+ static size_t align_page(size_t offset)
+ {
+-#if defined(__APPLE__) && defined(__aarch64__)
+-	size_t pagesize = sysconf(_SC_PAGESIZE) - 1;
+-#else
++#ifdef _WIN32
+ 	size_t pagesize = 4095;
++#else
++	static const size_t pagesize = size_t(sysconf(_SC_PAGESIZE)) - 1;
+ #endif
+ 	return (offset + pagesize) & ~size_t(pagesize);
+ }

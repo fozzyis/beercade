@@ -54,6 +54,34 @@ jobs:
         run: cargo build --release --locked -p astro-daemon -p astro-shell -p astro-tune -p boss-server
       - name: Show binaries
         run: ls -lh target/release/astro-daemon target/release/astro-shell target/release/astro-tune target/release/boss-server
+      # The runner's own kernel uses 4 KiB pages; the Pi 5's kernel_2712 uses 16.
+      - name: 16 KiB page test (arm64, QEMU)
+        if: matrix.arch == 'arm64'
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-arm >/dev/null
+          python3 shared/tests/verify_16kb_pages_m3.py --elf \
+            target/release/astro-daemon target/release/astro-shell target/release/astro-tune target/release/boss-server
+          bash shared/tests/run_16kb_suite.sh /tmp/astro_rt_build
+
+  n64-core-16k:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build & test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            g++ make libgles-dev libegl-dev qemu-system-arm >/dev/null
+      - uses: actions/cache@v6
+        id: core
+        with:
+          path: /tmp/core
+          key: n64-core-${{ hashFiles('astro/emulators/cores/build_mupen64plus_aarch64.sh', 'astro/emulators/cores/patches/mupen64plus-next/*') }}
+      - name: Build Mupen64Plus-Next
+        if: steps.core.outputs.cache-hit != 'true'
+        run: CACHE=/tmp/core-src bash astro/emulators/cores/build_mupen64plus_aarch64.sh /tmp/core
+      - name: Run both JITs under a 16 KiB kernel
+        run: python3 shared/tests/verify_16kb_qemu.py --core /tmp/core/usr/lib/libretro/mupen64plus_next_libretro.so
 
   frontends:
     runs-on: ubuntu-24.04

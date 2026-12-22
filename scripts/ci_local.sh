@@ -55,7 +55,7 @@ cmake --build "$RT_BUILD_DIR"
 ctest --test-dir "$RT_BUILD_DIR" --output-on-failure
 
 echo "==== 5. Buildfarm shell syntax check ===="
-bash -n shared/buildfarm/aarch64/build_image.sh shared/buildfarm/x86_64/build_image.sh shared/tests/verify_qemu_x86_64.sh scripts/ci_local.sh
+bash -n shared/buildfarm/aarch64/build_image.sh shared/buildfarm/x86_64/build_image.sh shared/tests/verify_qemu_x86_64.sh shared/tests/run_16kb_suite.sh astro/emulators/cores/build_mupen64plus_aarch64.sh scripts/ci_local.sh
 
 if ((WITH_FRONTENDS)); then
   echo "==== 6. Frontend type checks ===="
